@@ -1,12 +1,16 @@
-let input = `
-7-8
-6-9,8
-1-4,6
-5-7,6,2
-9-2,4
-3-1
-8-3
-`;
+import fs from "node:fs/promises"
+
+let input = await fs.readFile("./dist/06.input.txt", "utf-8");
+
+// let input = `
+// 7-8
+// 6-9,8
+// 1-4,6
+// 5-7,6,2
+// 9-2,4
+// 3-1
+// 8-3
+// `;
 
 type LightID = number;
 type Graph = Map<LightID, Set<LightID>>;
@@ -59,11 +63,11 @@ const directionDelta: Record<Direction, Point> = {
   [Direction.West]: [-1, 0],
 } as const;
 
-function move(point: Point, direction: Direction): Point {
+function move(point: Point, direction: Direction, amount = 1): Point {
   let [col, row] = point;
   let [dcol, drow] = directionDelta[direction];
 
-  return [col + dcol, row + drow];
+  return [col + (dcol * amount), row + (drow * amount)];
 }
 
 function counterClockwise(direction: Direction): Direction {
@@ -95,13 +99,13 @@ type DirectedLight = {
   direction: Direction;
 };
 
-function buildSquare(startID: LightID, graph: Graph): PointMap {
+function buildSquare(startID: LightID, startPoint: Point, graph: Graph): PointMap {
   let map: PointMap = new Map();
 
   let queue: DirectedLight[] = [
     {
       lightID: startID,
-      point: [0, 0],
+      point: startPoint,
       direction: Direction.South,
     },
   ];
@@ -110,8 +114,6 @@ function buildSquare(startID: LightID, graph: Graph): PointMap {
 
   while (queue.length) {
     let { lightID, direction, point } = queue.shift()!;
-    console.log({ lightID, direction, point });
-
     map.set(lightID, point);
     visited.add(lightID);
 
@@ -149,6 +151,102 @@ function buildSquare(startID: LightID, graph: Graph): PointMap {
   return map;
 }
 
-const square = buildSquare(4, graph);
+function areEqual(a: Point, b: Point): boolean {
+  let [acol, arow] = a;
+  let [bcol, brow] = b;
 
-console.log(square);
+  return acol === bcol && arow === brow;
+}
+
+
+function getNextLightID(startLightID: LightID, pointMap: PointMap, graph: Graph) {
+  let point = pointMap.get(startLightID)!;
+  let nborEast: Point = move(point, Direction.East);
+  let nborSouth: Point = move(point, Direction.South);
+
+  let nborLightIDs: Set<LightID> = new Set(); 
+
+  for (let [id, p] of pointMap) {
+    if (areEqual(p, nborEast) || areEqual(p, nborSouth)) {
+      nborLightIDs.add(id)
+    }
+  }
+
+  for (let [id, set] of graph) {
+    if (set.size === 4 && set.intersection(nborLightIDs).size === 2) {
+      return id;
+    }
+  }
+
+  throw new Error("unreachable");
+}
+
+// what has size 4 and is connected to:
+// - [0, 1] (1)
+// - [1, 0] (9)
+
+let i = 0;
+
+
+
+let corners = []
+
+for (let [id] of graph) {
+  if (isCorner(id, graph)) {
+    //startLightID = id;
+    corners.push(id);
+  }
+}
+
+let startLightID: LightID = corners[3]!;
+let startPoint: Point = [0, 0];
+
+let point = startPoint;
+let lightID = startLightID;
+
+let graphCopy = new Map(graph)
+
+let xs: Map<number, PointMap> = new Map()
+
+let idlen = graph.size
+let size = Math.sqrt(idlen)
+
+while (i < size) {
+  // let lightId
+  point = move(move(point, Direction.East, i), Direction.South, i);
+  let pointMap = buildSquare(lightID, point, graphCopy);
+  xs.set(i, pointMap);
+
+  if (pointMap.size === 1) {
+    break;
+  }
+
+  lightID = getNextLightID(lightID, pointMap, graph);
+
+  // remove all from inner
+  for (const [id] of pointMap) {
+    for (let [gid, set] of graphCopy) {
+      set.delete(id);
+
+      if (id === gid) {
+        graphCopy.delete(id);
+      }
+    }
+  }
+
+  i++;
+}
+
+console.log(xs)
+
+
+// const pointMap = buildSquare(startLightID, startPoint, graph);
+// // what has size 4 and is connected to:
+// // - [0, 1] (1)
+// // - [1, 0] (9)
+//
+// console.log(pointMap);
+//
+// let nextLightID = getNextLightID(startLightID, pointMap, graph);
+// const pointMap2 = buildSquare(nextLightID, [1, 1], graph);
+
