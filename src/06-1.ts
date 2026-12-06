@@ -1,4 +1,4 @@
-import fs from "node:fs/promises"
+import fs from "node:fs/promises";
 
 let input = await fs.readFile("./dist/06.input.txt", "utf-8");
 
@@ -12,9 +12,9 @@ let input = await fs.readFile("./dist/06.input.txt", "utf-8");
 // 8-3
 // `
 
-type Graph = Map<number, Set<number>>
+type Graph = Map<number, Set<number>>;
 
-let lines = input.trim().split(/\n/)
+let lines = input.trim().split(/\n/);
 
 let graph: Graph = new Map();
 
@@ -22,32 +22,31 @@ for (let line of lines) {
   let [left, right] = line.split("-");
 
   let id = parseInt(left, 10);
-  let ids = new Set(right.split(",").map(x => parseInt(x, 10)));
+  let ids = new Set(right.split(",").map((x) => parseInt(x, 10)));
 
   graph.set(id, ids);
 }
-
 
 let betterGraph: Graph = new Map(graph);
 
 for (let [leftId, ids] of graph) {
   for (let rightId of ids) {
-    let set = betterGraph.get(rightId)
+    let set = betterGraph.get(rightId);
     if (set !== undefined) {
-      set.add(leftId)
+      set.add(leftId);
     } else {
-      betterGraph.set(rightId, new Set([leftId]))
+      betterGraph.set(rightId, new Set([leftId]));
     }
   }
 }
 
-console.log(graph)
-console.log(betterGraph)
+console.log(graph);
+console.log(betterGraph);
 
-let npoints = betterGraph.size
-let size = Math.sqrt(npoints)
+let npoints = betterGraph.size;
+let size = Math.sqrt(npoints);
 
-console.log({ npoints, size })
+console.log({ npoints, size });
 
 // pick a corner (2 points) and walk to the middle
 // a side has 3 points
@@ -56,7 +55,7 @@ console.log({ npoints, size })
 //
 // When I reach a corner I know direction needs to change 90deg
 
-let corner = -1
+let corner = -1;
 
 for (let [id, set] of betterGraph.entries()) {
   if (set.size === 2) {
@@ -68,15 +67,14 @@ for (let [id, set] of betterGraph.entries()) {
 // For the example we pick 4 as [0, 0]
 // and pick the first is going down, so 1 is [0, 1]
 
-
 // concentric elimination
 // eliminate all corners and sides
 // until you only have one
 
-let map: Graph = new Map(betterGraph)
+let map: Graph = new Map(betterGraph);
 
 while (map.size !== 1) {
-  let toRemove: number[] = []
+  let toRemove: number[] = [];
 
   for (let [id, ids] of map) {
     if (ids.size === 2) {
@@ -90,14 +88,13 @@ while (map.size !== 1) {
 
   for (let id of toRemove) {
     for (let [left, right] of map) {
-      right.delete(id)
+      right.delete(id);
     }
   }
 
   for (let id of toRemove) {
-    map.delete(id)
+    map.delete(id);
   }
 }
 
-console.log(map)
-
+console.log(map);
