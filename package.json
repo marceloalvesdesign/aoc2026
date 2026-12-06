@@ -1,0 +1,26 @@
+{
+  "name": "aoc2026",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "homepage": "https://github.com/marceloalvesdesign/aoc2026#readme",
+  "bugs": {
+    "url": "https://github.com/marceloalvesdesign/aoc2026/issues"
+  },
+  "license": "ISC",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marceloalvesdesign/aoc2026.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "oxfmt": "0.81.0",
+    "typescript": "7.0.2"
+  }
+}
